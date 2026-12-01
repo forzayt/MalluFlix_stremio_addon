@@ -65,7 +65,7 @@ node index.js
 5. Open in browser:
 
 ```
-http://localhost:7000/manifest.json
+http://localhost/manifest.json
 ```
 
 6. Install it into Stremio.
