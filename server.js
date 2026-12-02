@@ -6,7 +6,7 @@ const path = require("path");
 const fs = require("fs");
 
 const app = express();
-const port = process.env.PORT || 80;
+const port = process.env.PORT || 11713;
 const URLS_PATH = path.join(__dirname, "urls.json");
 const CATALOG_NAMES = addonInterface.CATALOG_NAMES;
 const CATALOG_BY_LOWER = new Map(CATALOG_NAMES.map((name) => [name.toLowerCase(), name]));
