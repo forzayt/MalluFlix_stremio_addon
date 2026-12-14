@@ -10,5 +10,6 @@ module.exports = [
     require("./vidfast"),
     require("./vidnest"),
     require("./vidsrc"),
-    require("./vixsrc")
+    require("./vixsrc"),
+    require("./torrentsdb")
 ];
