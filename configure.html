@@ -31,7 +31,7 @@
 
     .back {
       width: 100%;
-      max-width: 620px;
+      max-width: 940px;
       font-size: 14px;
       font-weight: 600;
       letter-spacing: 0.02em;
@@ -46,7 +46,7 @@
 
     .card {
       width: 100%;
-      max-width: 620px;
+      max-width: 940px;
       padding: 36px 32px;
       border: 2px solid #0f172a;
       border-radius: 26px;
@@ -68,7 +68,14 @@
       color: #64748b;
     }
 
-    .section + .section {
+    .columns {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: 28px;
+      align-items: start;
+    }
+
+    .manifest-section {
       margin-top: 28px;
       padding-top: 24px;
       border-top: 1px dashed #cbd5e1;
@@ -78,6 +85,7 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
+      flex-wrap: wrap;
       gap: 12px;
       margin-bottom: 12px;
     }
@@ -251,6 +259,12 @@
       color: #b91c1c;
     }
 
+    @media (max-width: 760px) {
+      .columns {
+        grid-template-columns: 1fr;
+      }
+    }
+
     @media (max-width: 520px) {
       .card {
         padding: 28px 22px;
@@ -265,28 +279,48 @@
   <div class="card">
     <h1>Configure</h1>
     <p class="subtitle">
-      Pick the catalogs you want, drag them into the order you like, then copy your manifest link and
-      install it in Stremio. Only the selected catalogs will appear.
+      Pick the languages and catalogs you want, drag catalogs into the order you like, then copy your
+      manifest link and install it in Stremio. Only the selected catalogs will appear.
     </p>
 
-    <div class="section">
-      <div class="section-head">
-        <label class="title">Catalogs</label>
-        <div class="actions" style="margin-top: 0; gap: 16px;">
-          <button id="selectAll" class="linkbtn" type="button">Select all</button>
-          <button id="selectNone" class="linkbtn" type="button">Clear</button>
+    <div class="columns">
+      <div class="section">
+        <div class="section-head">
+          <label class="title">Languages</label>
+          <div class="actions" style="margin-top: 0; gap: 16px;">
+            <button id="selectAllLanguages" class="linkbtn" type="button">Select all</button>
+            <button id="selectNoneLanguages" class="linkbtn" type="button">Clear</button>
+          </div>
         </div>
+        <div id="languageList" class="genres">
+          <span class="hint">Loading languages…</span>
+        </div>
+        <p class="hint">
+          Malayalam, Tamil, Hindi and English. Malayalam is selected by default. Pick every language you
+          want titles in, then drag a row to set the order. Each selected language gets its own separate
+          catalogs in Stremio, so movies are never mixed together.
+        </p>
       </div>
-      <div id="genreList" class="genres">
-        <span class="hint">Loading catalogs…</span>
+
+      <div class="section">
+        <div class="section-head">
+          <label class="title">Catalogs</label>
+          <div class="actions" style="margin-top: 0; gap: 16px;">
+            <button id="selectAll" class="linkbtn" type="button">Select all</button>
+            <button id="selectNone" class="linkbtn" type="button">Clear</button>
+          </div>
+        </div>
+        <div id="genreList" class="genres">
+          <span class="hint">Loading catalogs…</span>
+        </div>
+        <p class="hint">
+          Includes the New Releases, OTT Released and Future Releases catalogs plus every genre defined in the
+          addon code. Drag a row to change the order shown in Stremio; new ones show up here automatically.
+        </p>
       </div>
-      <p class="hint">
-        Includes the New Releases, OTT Released and Future Releases catalogs plus every genre defined in the
-        addon code. Drag a row to change the order shown in Stremio; new ones show up here automatically.
-      </p>
     </div>
 
-    <div class="section">
+    <div class="section manifest-section">
       <label class="title" for="manifestUrl">Manifest URL</label>
       <div style="margin-top: 12px;">
         <input id="manifestUrl" type="text" readonly spellcheck="false" />
@@ -301,11 +335,13 @@
   <script>
     (() => {
       const genreList = document.getElementById("genreList");
+      const languageList = document.getElementById("languageList");
       const manifestInput = document.getElementById("manifestUrl");
       const copyBtn = document.getElementById("copyManifest");
       const copyStatus = document.getElementById("copyStatus");
 
       let savedGenres = [];
+      let savedLanguages = ["ml"];
 
       const setStatus = (element, message, state) => {
         element.textContent = message;
@@ -317,18 +353,27 @@
           .filter((input) => input.checked)
           .map((input) => input.value);
 
-      const buildManifestUrl = (genres) => {
-        const base = window.location.origin + "/manifest.json";
-        if (!genres.length) return base;
-        return base + "?genres=" + genres.map(encodeURIComponent).join(",");
+      const selectedLanguages = () =>
+        Array.from(languageList.querySelectorAll("input[type=checkbox]"))
+          .filter((input) => input.checked)
+          .map((input) => input.value);
+
+      const buildManifestUrl = (genres, languages) => {
+        const params = [];
+        if (genres.length) params.push("genres=" + genres.map(encodeURIComponent).join(","));
+        if (languages.length) params.push("languages=" + languages.map(encodeURIComponent).join(","));
+        return window.location.origin + "/manifest.json" + (params.length ? "?" + params.join("&") : "");
       };
 
       const refreshManifest = () => {
         const genres = selectedGenres();
-        manifestInput.value = buildManifestUrl(genres);
-        copyBtn.disabled = genres.length === 0;
+        const languages = selectedLanguages();
+        manifestInput.value = buildManifestUrl(genres, languages);
+        copyBtn.disabled = genres.length === 0 || languages.length === 0;
 
-        if (!genres.length) {
+        if (!languages.length) {
+          setStatus(copyStatus, "Select at least one language to build a manifest.", "error");
+        } else if (!genres.length) {
           setStatus(copyStatus, "Select at least one catalog to build a manifest.", "error");
         } else {
           setStatus(copyStatus, "");
@@ -368,6 +413,48 @@
         return result;
       };
 
+      const renderLanguages = (languages) => {
+        languageList.innerHTML = "";
+
+        // Keep the saved order first so the manifest order survives a reload
+        const ordered = [
+          ...savedLanguages
+            .map((code) => languages.find((language) => language.code === code))
+            .filter(Boolean),
+          ...languages.filter((language) => !savedLanguages.includes(language.code))
+        ];
+
+        ordered.forEach(({ code, name }) => {
+          const label = document.createElement("label");
+          label.className = "genre";
+          label.draggable = true;
+
+          const grip = document.createElement("span");
+          grip.className = "grip";
+          grip.textContent = "⠿";
+          grip.setAttribute("aria-hidden", "true");
+
+          const input = document.createElement("input");
+          input.type = "checkbox";
+          input.name = "language";
+          input.value = code;
+          input.checked = savedLanguages.includes(code);
+
+          const text = document.createElement("span");
+          text.textContent = name;
+
+          label.append(grip, input, text);
+          languageList.append(label);
+        });
+
+        if (!ordered.length) {
+          const hint = document.createElement("span");
+          hint.className = "hint";
+          hint.textContent = "No languages available.";
+          languageList.append(hint);
+        }
+      };
+
       const renderGenres = (catalogs) => {
         genreList.innerHTML = "";
 
@@ -402,6 +489,7 @@
       };
 
       genreList.addEventListener("change", refreshManifest);
+      languageList.addEventListener("change", refreshManifest);
 
       let draggedRow = null;
 
@@ -439,6 +527,42 @@
         refreshManifest();
       });
 
+      let draggedLanguageRow = null;
+
+      languageList.addEventListener("dragstart", (event) => {
+        const row = event.target.closest(".genre");
+        if (!row) return;
+
+        draggedLanguageRow = row;
+        row.classList.add("dragging");
+        event.dataTransfer.effectAllowed = "move";
+        event.dataTransfer.setData("text/plain", row.querySelector("input").value);
+      });
+
+      languageList.addEventListener("dragover", (event) => {
+        if (!draggedLanguageRow) return;
+        event.preventDefault();
+        event.dataTransfer.dropEffect = "move";
+
+        const target = event.target.closest(".genre");
+        if (!target || target === draggedLanguageRow) return;
+
+        const rect = target.getBoundingClientRect();
+        const insertAfter = event.clientY - rect.top > rect.height / 2;
+        languageList.insertBefore(draggedLanguageRow, insertAfter ? target.nextSibling : target);
+      });
+
+      languageList.addEventListener("drop", (event) => {
+        if (draggedLanguageRow) event.preventDefault();
+      });
+
+      languageList.addEventListener("dragend", () => {
+        if (!draggedLanguageRow) return;
+        draggedLanguageRow.classList.remove("dragging");
+        draggedLanguageRow = null;
+        refreshManifest();
+      });
+
       document.getElementById("selectAll").addEventListener("click", () => {
         genreList.querySelectorAll("input[type=checkbox]").forEach((input) => {
           input.checked = true;
@@ -453,8 +577,27 @@
         refreshManifest();
       });
 
+      document.getElementById("selectAllLanguages").addEventListener("click", () => {
+        languageList.querySelectorAll("input[type=checkbox]").forEach((input) => {
+          input.checked = true;
+        });
+        refreshManifest();
+      });
+
+      document.getElementById("selectNoneLanguages").addEventListener("click", () => {
+        languageList.querySelectorAll("input[type=checkbox]").forEach((input) => {
+          input.checked = false;
+        });
+        refreshManifest();
+      });
+
       copyBtn.addEventListener("click", async () => {
         const genres = selectedGenres();
+        const languages = selectedLanguages();
+        if (!languages.length) {
+          setStatus(copyStatus, "Select at least one language to build a manifest.", "error");
+          return;
+        }
         if (!genres.length) {
           setStatus(copyStatus, "Select at least one catalog to build a manifest.", "error");
           return;
@@ -464,7 +607,7 @@
 
         try {
           // Keep the saved configuration in sync so /manifest.json matches the copied link
-          await saveConfig({ genres });
+          await saveConfig({ genres, languages });
           const copied = await copyText(manifestInput.value);
           setStatus(
             copyStatus,
@@ -480,15 +623,21 @@
 
       Promise.all([
         fetch("/api/catalogs").then((response) => (response.ok ? response.json() : Promise.reject())),
+        fetch("/api/languages").then((response) => (response.ok ? response.json() : Promise.reject())),
         fetch("/api/config").then((response) => (response.ok ? response.json() : Promise.reject()))
       ])
-        .then(([catalogs, config]) => {
+        .then(([catalogs, languages, config]) => {
           savedGenres = Array.isArray(config.genres) ? config.genres : [];
+          savedLanguages = Array.isArray(config.languages) && config.languages.length
+            ? config.languages
+            : ["ml"];
+          renderLanguages(Array.isArray(languages) ? languages : []);
           renderGenres(Array.isArray(catalogs) ? catalogs : []);
           refreshManifest();
         })
         .catch(() => {
           genreList.innerHTML = "";
+          languageList.innerHTML = "";
           setStatus(copyStatus, "Could not load the configuration from the server.", "error");
         });
     })();

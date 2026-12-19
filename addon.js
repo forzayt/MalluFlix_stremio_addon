@@ -24,6 +24,16 @@ const GENRES = {
     "Thriller": 53
 };
 
+// Popular languages in display order; values are TMDB language codes
+const LANGUAGES = {
+    "Malayalam": "ml",
+    "Tamil": "ta",
+    "Hindi": "hi",
+    "English": "en"
+};
+
+const DEFAULT_LANGUAGES = [LANGUAGES.Malayalam];
+
 // Check if urls.json has a valid URL
 const urlsPath = path.join(__dirname, "urls.json");
 
@@ -76,8 +86,9 @@ const BASE_CATALOG_DEFS = [
     }
 ];
 
-const BASE_CATALOGS = BASE_CATALOG_DEFS.map(def => def.catalog);
-const BASE_CATALOG_BY_NAME = new Map(BASE_CATALOG_DEFS.map(def => [def.name, def.catalog]));
+const LANGUAGE_NAME_BY_CODE = new Map(
+    Object.entries(LANGUAGES).map(([name, code]) => [code, name])
+);
 
 // Everything the manifest can expose as a catalog, in default order
 const CATALOG_NAMES = [
@@ -101,30 +112,71 @@ function genreCatalog(name) {
     };
 }
 
-function catalogForName(name) {
-    if (BASE_CATALOG_BY_NAME.has(name)) return BASE_CATALOG_BY_NAME.get(name);
-    if (Object.prototype.hasOwnProperty.call(GENRES, name)) return genreCatalog(name);
+const BASE_CATALOG_BY_NAME = new Map(BASE_CATALOG_DEFS.map(def => [def.name, def.catalog]));
+
+// Each selected language gets its own copy of every catalog so languages never mix
+function catalogForLanguage(baseCatalog, langCode) {
+    const langName = LANGUAGE_NAME_BY_CODE.get(langCode);
+    const label = baseCatalog.name.replace(/^MalluFlix\s+/, "");
+    return {
+        ...baseCatalog,
+        id: `${baseCatalog.id}_${langCode}`,
+        name: `MalluFlix ${langName} ${label}`
+    };
+}
+
+function catalogForName(name, langCode) {
+    const base = BASE_CATALOG_BY_NAME.has(name)
+        ? BASE_CATALOG_BY_NAME.get(name)
+        : (Object.prototype.hasOwnProperty.call(GENRES, name) ? genreCatalog(name) : null);
+    return base && langCode ? catalogForLanguage(base, langCode) : base;
+}
+
+function resolveLanguageCodes(languageCodes) {
+    const codes = Array.isArray(languageCodes)
+        ? languageCodes.filter((code) => LANGUAGE_NAME_BY_CODE.has(code))
+        : [];
+    return codes.length ? codes : DEFAULT_LANGUAGES;
+}
+
+// Parses ids like malluflix_ott_ml or malluflix_genre_science_fiction_en
+function parseCatalogId(id) {
+    for (const code of LANGUAGE_NAME_BY_CODE.keys()) {
+        const suffix = `_${code}`;
+        if (!id.endsWith(suffix)) continue;
+        const baseId = id.slice(0, -suffix.length);
+        if (
+            ["malluflix_catalog", "malluflix_ott", "malluflix_future"].includes(baseId) ||
+            baseId.startsWith("malluflix_genre_")
+        ) {
+            return { baseId, langCode: code };
+        }
+    }
     return null;
 }
 
 /*
  * Builds the manifest. With a selection only those catalogs are exposed, in the
- * given order; without one the default catalog list is used.
+ * given order; without one the default catalog list is used. Every catalog is
+ * expanded once per selected language.
  */
-function buildManifest(catalogNames) {
+function buildManifest(catalogNames, languageCodes) {
     const hasSelection = Array.isArray(catalogNames) && catalogNames.length > 0;
+    const baseNames = hasSelection ? catalogNames : CATALOG_NAMES;
+    const languages = resolveLanguageCodes(languageCodes);
 
-    const catalogs = hasSelection
-        ? catalogNames.map(catalogForName).filter(Boolean)
-        : [
-            ...BASE_CATALOGS,
-            ...Object.keys(GENRES).map(genreCatalog),
-            ...(hasUrl ? [STREAMS_CATALOG] : [])
-        ];
+    const catalogs = languages.flatMap((langCode) =>
+        baseNames.map((name) => catalogForName(name, langCode)).filter(Boolean)
+    );
+
+    if (hasUrl && !hasSelection && languages.includes(LANGUAGES.Malayalam)) {
+        // Keep the direct streams catalog once alongside the default catalog list
+        catalogs.push(STREAMS_CATALOG);
+    }
 
     return {
         id: "org.mallu.flix",
-        version: "3.1.0",
+        version: "3.2.0",
         name: "MalluFlix",
         description: "Malayalam movie catalog using TMDB discovery + Cinemeta compatibility",
         logo: "https://forzayt.github.io/MalluFlix_stremio_addon/images/logo.jpg",
@@ -194,32 +246,36 @@ builder.defineCatalogHandler(async ({ type, id, extra }) => {
         };
     }
 
-    const isGenreCatalog = id.startsWith("malluflix_genre_");
-    if (type !== "movie" || (!["malluflix_catalog", "malluflix_ott", "malluflix_future"].includes(id) && !isGenreCatalog)) return { metas: [] };
+    const parsedCatalog = parseCatalogId(id);
+    if (type !== "movie" || !parsedCatalog) return { metas: [] };
+
+    const { baseId, langCode } = parsedCatalog;
+    const isGenreCatalog = baseId.startsWith("malluflix_genre_");
 
     const skip = extra?.skip ? parseInt(extra.skip) : 0;
     const page = Math.round(skip / 20) + 1;
     const today = new Date().toISOString().split('T')[0];
 
+    // Each catalog is bound to a single language so languages never mix
     const params = {
         api_key: TMDB_KEY,
-        with_original_language: "ml",
+        with_original_language: langCode,
         sort_by: "primary_release_date.desc",
     };
 
-    if (id === "malluflix_ott") {
+    if (baseId === "malluflix_ott") {
         // Filter for Digital releases (4) in India
         params["release_date.lte"] = today;
         params.with_release_type = "4|5"; // 4 = Digital, 5 = Physical
         params.region = "IN";
         params.sort_by = "release_date.desc";
-    } else if (id === "malluflix_future") {
+    } else if (baseId === "malluflix_future") {
         // Filter for Future releases (greater than today)
         params["primary_release_date.gte"] = today;
         params.sort_by = "primary_release_date.asc"; // Show soonest releases first
     } else if (isGenreCatalog) {
         // Extract genre name from ID and find corresponding ID
-        const genreName = id.replace("malluflix_genre_", "");
+        const genreName = baseId.replace("malluflix_genre_", "");
         const genreId = Object.entries(GENRES).find(([name]) => name.toLowerCase().replace(/\s+/g, '_') === genreName)?.[1];
         
         if (genreId) {
@@ -324,6 +380,8 @@ builder.defineStreamHandler(async ({ type, id }) => {
 const addonInterface = builder.getInterface();
 addonInterface.buildManifest = buildManifest;
 addonInterface.GENRES = GENRES;
+addonInterface.LANGUAGES = LANGUAGES;
+addonInterface.DEFAULT_LANGUAGES = DEFAULT_LANGUAGES;
 addonInterface.CATALOG_NAMES = CATALOG_NAMES;
 
 module.exports = addonInterface;
