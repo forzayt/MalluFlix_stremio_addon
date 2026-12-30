@@ -60,9 +60,9 @@
     }
 
     .micro {
-      font-size: clamp(8px, 0.78vw, 11px);
+      font-size: clamp(10px, 1.05vw, 15px);
       font-weight: 600;
-      letter-spacing: 0.2em;
+      letter-spacing: 0.18em;
       text-transform: uppercase;
     }
 
@@ -127,9 +127,9 @@
     /* Left-aligned editorial hero block */
     .hero {
       position: absolute;
-      top: 15.5vh;
+      top: 14.5vh;
       left: 4.25vw;
-      width: 46vw;
+      width: 52vw;
       z-index: 2;
     }
 
@@ -142,8 +142,8 @@
       margin: 0;
       font-family: 'Playfair Display', Georgia, serif;
       font-weight: 500;
-      font-size: clamp(2.4rem, 6.2vw, 6rem);
-      line-height: 0.9;
+      font-size: clamp(2.8rem, 7vw, 6.8rem);
+      line-height: 0.88;
       letter-spacing: -0.03em;
       color: var(--ink);
     }
@@ -158,8 +158,8 @@
 
     .copy {
       margin: 3vh 0 0;
-      max-width: 23vw;
-      font-size: clamp(11px, 1.3vw, 17px);
+      max-width: 28vw;
+      font-size: clamp(13px, 1.65vw, 22px);
       font-weight: 300;
       line-height: 1.45;
       color: var(--muted);
@@ -167,16 +167,16 @@
 
     /* Button row is slightly indented from the headline edge */
     .actions {
-      margin: 4.5vh 0 0 2.1vw;
+      margin: 4vh 0 0 2.1vw;
       display: flex;
       align-items: center;
-      gap: 5.5vw;
+      gap: 5vw;
     }
 
     .btn {
       display: inline-flex;
       align-items: center;
-      padding: 1.35vh 2vw;
+      padding: 1.5vh 2.2vw;
       border: 0;
       border-radius: 1px;
       background: var(--ink);
@@ -204,12 +204,12 @@
     /* Right-hand vertical rail, anchored to the right margin */
     .rail {
       position: absolute;
-      top: 18.5vh;
+      top: 18vh;
       right: 4.25vw;
       display: flex;
       flex-direction: column;
       align-items: flex-start;
-      gap: 0.55vh;
+      gap: 0.9vh;
       z-index: 2;
     }
 
@@ -236,8 +236,17 @@
       position: absolute;
       bottom: 7.5vh;
       right: 4.25vw;
-      color: var(--muted);
       z-index: 2;
+    }
+
+    .foot-right a {
+      color: var(--muted);
+      text-decoration: none;
+      transition: color 0.2s ease;
+    }
+
+    .foot-right a:hover {
+      color: var(--ink);
     }
 
     @media (max-width: 820px) {
@@ -250,6 +259,10 @@
       .hero {
         width: 86vw;
         top: 18vh;
+      }
+
+      .headline {
+        font-size: clamp(2rem, 9vw, 3.5rem);
       }
 
       .copy {
@@ -295,7 +308,7 @@
       </header>
 
       <main id="top" class="hero">
-        <p class="eyebrow micro">The only addon for</p>
+        <p class="eyebrow micro">The only addon for Stremio</p>
 
         <h1 class="headline" data-animate="title">
           <span>MalluFlix;</span>
@@ -321,7 +334,9 @@
       </aside>
 
       <div class="foot-left micro">Malayalam Movies Catalogz</div>
-      <div class="foot-right micro">Forzayt</div>
+      <div class="foot-right micro">
+        <a href="https://github.com/forsayt" target="_blank" rel="noopener noreferrer">Forzayt</a>
+      </div>
     </div>
   </section>
 
