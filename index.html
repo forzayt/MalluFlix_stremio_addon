@@ -1,228 +1,331 @@
 <!DOCTYPE html>
-<html lang="en-US" class="scroll-smooth">
+<html lang="en-US">
 
 <head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>MalluFlix</title>
   <link rel="icon" id="icon" href="https://forzayt.github.io/MalluFlix_stremio_addon/images/logo.jpg" />
   <link rel="stylesheet" type="text/css" href="css/app.css" />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@100;200;300;400;500;600;700;800;900&display=swap"
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,400;0,500;0,600;1,400;1,500&display=swap"
     rel="stylesheet" />
-  <link href="    https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700;800;900&display=swap"
-    rel="stylesheet" />
-
-<!-- buy me a coffee widget -->
- <!-- <script data-name="BMC-Widget" data-cfasync="false" src="https://cdnjs.buymeacoffee.com/1.0.0/widget.prod.min.js" data-id="vishnus" data-description="Support me on Buy me a coffee!" data-message="Yoo Wasssssaaaaaaappp" data-color="#FF813F" data-position="left" data-x_margin="18" data-y_margin="18"></script> -->
-<!-- buy me a coffee widget ends  -->
-
 
   <script>
-  window.addEventListener("load", () => {
-    setTimeout(() => {
-      document.getElementById("loaderScreen").classList.add("hidden");
-      document.getElementById("mainContent").classList.remove("opacity-0");
-      document.body.classList.remove("overflow-hidden");
-    }, 5000); // 5 seconds
-  });
-</script>
+    window.addEventListener("load", () => {
+      setTimeout(() => {
+        document.getElementById("loaderScreen").classList.add("hidden");
+        document.getElementById("mainContent").classList.remove("opacity-0");
+        document.body.classList.remove("overflow-hidden");
+      }, 5000); // 5 seconds
+    });
+  </script>
 
+  <style>
+    :root {
+      --ink: #f6f2ef;
+      --muted: rgba(246, 242, 239, 0.64);
+      --edge: rgba(246, 242, 239, 0.32);
+    }
 
+    * {
+      box-sizing: border-box;
+    }
 
+    html,
+    body {
+      height: 100%;
+      overflow: hidden;
+      margin: 0;
+    }
 
+    body {
+      background-color: #1a1412;
+      color: var(--ink);
+      font-family: 'Inter', system-ui, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Subtle scrim keeps the type legible over bg.png without hiding it */
+    .scrim {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background: linear-gradient(90deg, rgba(16, 11, 9, 0.62) 0%, rgba(16, 11, 9, 0.36) 46%, rgba(16, 11, 9, 0.08) 100%);
+    }
+
+    .stage {
+      position: relative;
+      width: 100%;
+      height: 100%;
+    }
+
+    .micro {
+      font-size: clamp(8px, 0.78vw, 11px);
+      font-weight: 600;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+    }
+
+    /* Top bar: brand far left, centered nav, status far right */
+    .topbar {
+      position: absolute;
+      top: 3.1vh;
+      left: 4.25vw;
+      right: 4.25vw;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      z-index: 2;
+    }
+
+    .brand {
+      color: var(--ink);
+      text-decoration: none;
+    }
+
+    .nav {
+      position: absolute;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      align-items: center;
+      gap: 2.8vw;
+      white-space: nowrap;
+    }
+
+    .nav a {
+      color: var(--muted);
+      text-decoration: none;
+      transition: color 0.2s ease;
+    }
+
+    .nav a.active,
+    .nav a:hover {
+      color: var(--ink);
+    }
+
+    .status {
+      text-align: right;
+      line-height: 1.7;
+      color: var(--muted);
+    }
+
+    .status .live {
+      color: var(--ink);
+    }
+
+    .dot {
+      display: inline-block;
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--ink);
+      margin-right: 7px;
+      vertical-align: middle;
+    }
+
+    /* Left-aligned editorial hero block */
+    .hero {
+      position: absolute;
+      top: 15.5vh;
+      left: 4.25vw;
+      width: 46vw;
+      z-index: 2;
+    }
+
+    .eyebrow {
+      margin: 0 0 2.5vh;
+      color: var(--muted);
+    }
+
+    .headline {
+      margin: 0;
+      font-family: 'Playfair Display', Georgia, serif;
+      font-weight: 500;
+      font-size: clamp(2.4rem, 6.2vw, 6rem);
+      line-height: 0.9;
+      letter-spacing: -0.03em;
+      color: var(--ink);
+    }
+
+    .headline span {
+      display: block;
+    }
+
+    .headline .italic {
+      font-style: italic;
+    }
+
+    .copy {
+      margin: 3vh 0 0;
+      max-width: 23vw;
+      font-size: clamp(11px, 1.3vw, 17px);
+      font-weight: 300;
+      line-height: 1.45;
+      color: var(--muted);
+    }
+
+    /* Button row is slightly indented from the headline edge */
+    .actions {
+      margin: 4.5vh 0 0 2.1vw;
+      display: flex;
+      align-items: center;
+      gap: 5.5vw;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      padding: 1.35vh 2vw;
+      border: 0;
+      border-radius: 1px;
+      background: var(--ink);
+      color: #14100e;
+      text-decoration: none;
+      transition: background-color 0.2s ease;
+    }
+
+    .btn:hover {
+      background: #ffffff;
+    }
+
+    .btn-link {
+      color: var(--ink);
+      text-decoration: none;
+      padding-bottom: 3px;
+      border-bottom: 1px solid var(--edge);
+      transition: border-color 0.2s ease;
+    }
+
+    .btn-link:hover {
+      border-bottom-color: var(--ink);
+    }
+
+    /* Right-hand vertical rail, anchored to the right margin */
+    .rail {
+      position: absolute;
+      top: 18.5vh;
+      right: 4.25vw;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 0.55vh;
+      z-index: 2;
+    }
+
+    .rail a {
+      color: var(--muted);
+      text-decoration: none;
+      transition: color 0.2s ease;
+    }
+
+    .rail a:hover {
+      color: var(--ink);
+    }
+
+    /* Bottom corner labels */
+    .foot-left {
+      position: absolute;
+      bottom: 19.5vh;
+      left: 4.25vw;
+      color: var(--muted);
+      z-index: 2;
+    }
+
+    .foot-right {
+      position: absolute;
+      bottom: 7.5vh;
+      right: 4.25vw;
+      color: var(--muted);
+      z-index: 2;
+    }
+
+    @media (max-width: 820px) {
+      .nav,
+      .rail,
+      .status {
+        display: none;
+      }
+
+      .hero {
+        width: 86vw;
+        top: 18vh;
+      }
+
+      .copy {
+        max-width: 70vw;
+      }
+
+      .actions {
+        margin-left: 0;
+        gap: 8vw;
+      }
+    }
+  </style>
 </head>
 
-<body class="bg-white overflow-hidden">
-
+<body class="overflow-hidden">
 
   <div id="loaderScreen" class="fixed inset-0 z-50 flex items-center justify-center bg-white">
-  <div id="loaderStage" aria-hidden="true"
-    style="position: fixed; inset: 0; width: 100vw; height: 100vh;">
-    <video src="/loaders/loader.webm" autoplay loop muted playsinline preload="auto"
-      style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover;">
-    </video>
+    <div id="loaderStage" aria-hidden="true"
+      style="position: fixed; inset: 0; width: 100vw; height: 100vh;">
+      <video src="/loaders/loader.webm" autoplay loop muted playsinline preload="auto"
+        style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover;">
+      </video>
+    </div>
   </div>
-</div>
-
 
   <section id="mainContent" class="opacity-0 relative w-full h-screen overflow-hidden bg-main">
-    <div class="container relative w-full px-8 pt-32 pb-24 mx-auto lg:px-4">
-      <div class="flex flex-col w-full mb-12 text-left lg:text-center">
-        <strong class="mb-4 text-xs font-semibold tracking-widest uppercase text-slate-500"> </strong>
-        <h1 class="mb-6 font-serif font-bold tracking-tighter text-black">
-          <span class="block text-3xl sm:text-4xl md:text-5xl lg:text-6xl">
-            MalluFlix;
-          </span>
+    <div class="scrim"></div>
 
-          <span class="block mt-3 text-xl font-medium tracking-wide text-slate-600 sm:text-2xl md:text-3xl">
-            The only addon for Malayalam movies catalogz
-          </span>
+    <div class="stage">
+      <header class="topbar">
+        <a href="#top" class="brand micro">MalluFlix</a>
 
+        <nav class="nav micro">
+          <a href="#top" class="active"><span class="dot"></span>Home</a>
+          <a href="/configure">Setup</a>
+          <a href="https://github.com/forzayt/MalluFlix_Forzayt_stremio" target="_blank" rel="noopener noreferrer">GitHub</a>
+        </nav>
+
+        <div class="status micro">
+          <div class="live"><span class="dot"></span>Online</div>
+          <div>Malayalam Catalog</div>
+        </div>
+      </header>
+
+      <main id="top" class="hero">
+        <p class="eyebrow micro">The only addon for</p>
+
+        <h1 class="headline" data-animate="title">
+          <span>MalluFlix;</span>
+          <span class="italic">Malayalam</span>
+          <span>movies catalogz</span>
         </h1>
 
-        <p class="mx-auto text-lg leading-snug text-slate-500 lg:w-1/2">
-          Powered by cutting-edge technology, outdated code, and your neighbour’s Wi-Fi. <3 
-        </p>
-        
-      </div>
-      <div class="relative z-10 w-full mt-12 flex justify-center">
-        <div class="flex items-center space-x-6 bg-white px-6 py-4 rounded-xl">
+        <p class="copy">Powered by cutting-edge technology, outdated code, and your neighbour’s Wi-Fi. &lt;3</p>
 
-
-
-          <!-- Github Repo Link button -->
-
-           <a id=""  href="https://github.com/forzayt/MalluFlix_Forzayt_stremio" target="_blank">
-           
-          
-          <button>
-            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 36 36" width="36px" height="36px">
-              <rect width="36" height="36" x="0" y="0" fill="#fdd835"></rect>
-              <path fill="pink"
-                d="M38.67,42H11.52C11.27,40.62,11,38.57,11,36c0-5,0-11,0-11s1.44-7.39,3.22-9.59 c1.67-2.06,2.76-3.48,6.78-4.41c3-0.7,7.13-0.23,9,1c2.15,1.42,3.37,6.67,3.81,11.29c1.49-0.3,5.21,0.2,5.5,1.28 C40.89,30.29,39.48,38.31,38.67,42z">
-              </path>
-              <path fill="pink"
-                d="M39.02,42H11.99c-0.22-2.67-0.48-7.05-0.49-12.72c0.83,4.18,1.63,9.59,6.98,9.79 c3.48,0.12,8.27,0.55,9.83-2.45c1.57-3,3.72-8.95,3.51-15.62c-0.19-5.84-1.75-8.2-2.13-8.7c0.59,0.66,3.74,4.49,4.01,11.7 c0.03,0.83,0.06,1.72,0.08,2.66c4.21-0.15,5.93,1.5,6.07,2.35C40.68,33.85,39.8,38.9,39.02,42z">
-              </path>
-              <path fill="#212121"
-                d="M35,27.17c0,3.67-0.28,11.2-0.42,14.83h-2C32.72,38.42,33,30.83,33,27.17 c0-5.54-1.46-12.65-3.55-14.02c-1.65-1.08-5.49-1.48-8.23-0.85c-3.62,0.83-4.57,1.99-6.14,3.92L15,16.32 c-1.31,1.6-2.59,6.92-3,8.96v10.8c0,2.58,0.28,4.61,0.54,5.92H10.5c-0.25-1.41-0.5-3.42-0.5-5.92l0.02-11.09 c0.15-0.77,1.55-7.63,3.43-9.94l0.08-0.09c1.65-2.03,2.96-3.63,7.25-4.61c3.28-0.76,7.67-0.25,9.77,1.13 C33.79,13.6,35,22.23,35,27.17z">
-              </path>
-              <path fill="#01579b"
-                d="M17.165,17.283c5.217-0.055,9.391,0.283,9,6.011c-0.391,5.728-8.478,5.533-9.391,5.337 c-0.913-0.196-7.826-0.043-7.696-5.337C9.209,18,13.645,17.32,17.165,17.283z">
-              </path>
-              <path fill="#212121"
-                d="M40.739,37.38c-0.28,1.99-0.69,3.53-1.22,4.62h-2.43c0.25-0.19,1.13-1.11,1.67-4.9 c0.57-4-0.23-11.79-0.93-12.78c-0.4-0.4-2.63-0.8-4.37-0.89l0.1-1.99c1.04,0.05,4.53,0.31,5.71,1.49 C40.689,24.36,41.289,33.53,40.739,37.38z">
-              </path>
-              <path fill="#81d4fa"
-                d="M10.154,20.201c0.261,2.059-0.196,3.351,2.543,3.546s8.076,1.022,9.402-0.554 c1.326-1.576,1.75-4.365-0.891-5.267C19.336,17.287,12.959,16.251,10.154,20.201z">
-              </path>
-              <path fill="#212121"
-                d="M17.615,29.677c-0.502,0-0.873-0.03-1.052-0.069c-0.086-0.019-0.236-0.035-0.434-0.06 c-5.344-0.679-8.053-2.784-8.052-6.255c0.001-2.698,1.17-7.238,8.986-7.32l0.181-0.002c3.444-0.038,6.414-0.068,8.272,1.818 c1.173,1.191,1.712,3,1.647,5.53c-0.044,1.688-0.785,3.147-2.144,4.217C22.785,29.296,19.388,29.677,17.615,29.677z M17.086,17.973 c-7.006,0.074-7.008,4.023-7.008,5.321c-0.001,3.109,3.598,3.926,6.305,4.27c0.273,0.035,0.48,0.063,0.601,0.089 c0.563,0.101,4.68,0.035,6.855-1.732c0.865-0.702,1.299-1.57,1.326-2.653c0.051-1.958-0.301-3.291-1.073-4.075 c-1.262-1.281-3.834-1.255-6.825-1.222L17.086,17.973z">
-              </path>
-              <path fill="#e1f5fe"
-                d="M15.078,19.043c1.957-0.326,5.122-0.529,4.435,1.304c-0.489,1.304-7.185,2.185-7.185,0.652 C12.328,19.467,15.078,19.043,15.078,19.043z">
-              </path>
-            </svg>
-            <span class="now">Code!</span>
-            <span class="play">Star On Github</span>
-          </button>
-          </a>
-
-          <!-- Configure button -->
-
-          <a href="/configure">
-          <button>
-            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 36 36" width="36px" height="36px">
-              <rect width="36" height="36" x="0" y="0" fill="#fdd835"></rect>
-              <path fill="#43a047"
-                d="M38.67,42H11.52C11.27,40.62,11,38.57,11,36c0-5,0-11,0-11s1.44-7.39,3.22-9.59 c1.67-2.06,2.76-3.48,6.78-4.41c3-0.7,7.13-0.23,9,1c2.15,1.42,3.37,6.67,3.81,11.29c1.49-0.3,5.21,0.2,5.5,1.28 C40.89,30.29,39.48,38.31,38.67,42z">
-              </path>
-              <path fill="#1b5e20"
-                d="M39.02,42H11.99c-0.22-2.67-0.48-7.05-0.49-12.72c0.83,4.18,1.63,9.59,6.98,9.79 c3.48,0.12,8.27,0.55,9.83-2.45c1.57-3,3.72-8.95,3.51-15.62c-0.19-5.84-1.75-8.2-2.13-8.7c0.59,0.66,3.74,4.49,4.01,11.7 c0.03,0.83,0.06,1.72,0.08,2.66c4.21-0.15,5.93,1.5,6.07,2.35C40.68,33.85,39.8,38.9,39.02,42z">
-              </path>
-              <path fill="#212121"
-                d="M35,27.17c0,3.67-0.28,11.2-0.42,14.83h-2C32.72,38.42,33,30.83,33,27.17 c0-5.54-1.46-12.65-3.55-14.02c-1.65-1.08-5.49-1.48-8.23-0.85c-3.62,0.83-4.57,1.99-6.14,3.92L15,16.32 c-1.31,1.6-2.59,6.92-3,8.96v10.8c0,2.58,0.28,4.61,0.54,5.92H10.5c-0.25-1.41-0.5-3.42-0.5-5.92l0.02-11.09 c0.15-0.77,1.55-7.63,3.43-9.94l0.08-0.09c1.65-2.03,2.96-3.63,7.25-4.61c3.28-0.76,7.67-0.25,9.77,1.13 C33.79,13.6,35,22.23,35,27.17z">
-              </path>
-              <path fill="#01579b"
-                d="M17.165,17.283c5.217-0.055,9.391,0.283,9,6.011c-0.391,5.728-8.478,5.533-9.391,5.337 c-0.913-0.196-7.826-0.043-7.696-5.337C9.209,18,13.645,17.32,17.165,17.283z">
-              </path>
-              <path fill="#212121"
-                d="M40.739,37.38c-0.28,1.99-0.69,3.53-1.22,4.62h-2.43c0.25-0.19,1.13-1.11,1.67-4.9 c0.57-4-0.23-11.79-0.93-12.78c-0.4-0.4-2.63-0.8-4.37-0.89l0.1-1.99c1.04,0.05,4.53,0.31,5.71,1.49 C40.689,24.36,41.289,33.53,40.739,37.38z">
-              </path>
-              <path fill="#81d4fa"
-                d="M10.154,20.201c0.261,2.059-0.196,3.351,2.543,3.546s8.076,1.022,9.402-0.554 c1.326-1.576,1.75-4.365-0.891-5.267C19.336,17.287,12.959,16.251,10.154,20.201z">
-              </path>
-              <path fill="#212121"
-                d="M17.615,29.677c-0.502,0-0.873-0.03-1.052-0.069c-0.086-0.019-0.236-0.035-0.434-0.06 c-5.344-0.679-8.053-2.784-8.052-6.255c0.001-2.698,1.17-7.238,8.986-7.32l0.181-0.002c3.444-0.038,6.414-0.068,8.272,1.818 c1.173,1.191,1.712,3,1.647,5.53c-0.044,1.688-0.785,3.147-2.144,4.217C22.785,29.296,19.388,29.677,17.615,29.677z M17.086,17.973 c-7.006,0.074-7.008,4.023-7.008,5.321c-0.001,3.109,3.598,3.926,6.305,4.27c0.273,0.035,0.48,0.063,0.601,0.089 c0.563,0.101,4.68,0.035,6.855-1.732c0.865-0.702,1.299-1.57,1.326-2.653c0.051-1.958-0.301-3.291-1.073-4.075 c-1.262-1.281-3.834-1.255-6.825-1.222L17.086,17.973z">
-              </path>
-              <path fill="#e1f5fe"
-                d="M15.078,19.043c1.957-0.326,5.122-0.529,4.435,1.304c-0.489,1.304-7.185,2.185-7.185,0.652 C12.328,19.467,15.078,19.043,15.078,19.043z">
-              </path>
-            </svg>
-            <span class="now">Setup!</span>
-            <span class="play">Setup!</span>
-          </button>
-          </a>
-        
-
-
-
-
-      
-
-
-
-
-
-
-
-          
-
-          <!-- My addons Link button   -->
-
-          <!-- <a id="" class="button" href="https://stremio-addons.net/users/forzayt007/lists/saspg44olhjzsq2hagvycmvn" target="_blank">
-            <svg class="button-cosm" xmlns:xlink="http://www.w3.org/1999/xlink" fill="#000000" width="128" height="128"
-              viewBox="0 0 256 256" id="Flat" xmlns="http://www.w3.org/2000/svg">
-              <path
-                d="M243.07324,157.43945c-1.2334-1.47949-23.18847-27.34619-60.46972-41.05859-1.67579-17.97412-8.25293-34.36328-18.93653-46.87158C149.41309,52.8208,128.78027,44,104,44,54.51074,44,22.10059,88.57715,20.74512,90.4751a3.99987,3.99987,0,0,0,6.50781,4.65234C27.5625,94.6958,58.68359,52,104,52c22.36816,0,40.89648,7.85107,53.584,22.70508,8.915,10.437,14.65625,23.9541,16.65528,38.894A133.54185,133.54185,0,0,0,136,108c-25.10742,0-46.09473,6.48486-60.69434,18.75391-12.65234,10.63379-19.91015,25.39355-19.91015,40.49463a43.61545,43.61545,0,0,0,12.69336,31.21923C76.98438,207.3208,89.40234,212,104,212c23.98047,0,44.37305-9.4668,58.97461-27.37744,12.74512-15.6333,20.05566-37.145,20.05566-59.01953,0-.1128-.001-.22559-.001-.33838,33.62988,13.48486,53.62207,36.96631,53.89746,37.2959a4.00015,4.00015,0,0,0,6.14648-5.1211ZM104,204c-27.89746,0-40.60449-19.05078-40.60449-36.75146C63.39551,142.56592,86.11621,116,136,116a124.37834,124.37834,0,0,1,38.97266,6.32617q.05712,1.63038.05761,3.27686C175.03027,177.07129,139.29785,204,104,204Z">
-              </path>
-            </svg>
-            <svg class="highlight" viewBox="0 0 144.75738 77.18431" preserveAspectRatio="none">
-              <g transform="translate(-171.52826,-126.11624)">
-                <g fill="none" stroke-width="17" stroke-linecap="round" stroke-miterlimit="10">
-                  <path
-                    d="M180.02826,169.45123c0,0 12.65228,-25.55115 24.2441,-25.66863c6.39271,-0.06479 -5.89143,46.12943 4.90937,50.63857c10.22345,4.2681 24.14292,-52.38336 37.86455,-59.80493c3.31715,-1.79413 -5.35094,45.88889 -0.78872,58.34589c5.19371,14.18125 33.36934,-58.38221 36.43049,-56.91633c4.67078,2.23667 -0.06338,44.42744 5.22574,47.53647c6.04041,3.55065 19.87185,-20.77286 19.87185,-20.77286">
-                  </path>
-                </g>
-              </g>
-            </svg>
-            My Addons List
-          </a> -->
-
-
-
-          <svg height="0" width="0">
-            <filter id="handDrawnNoise">
-              <feTurbulence result="noise" numOctaves="8" baseFrequency="0.1" type="fractalNoise"></feTurbulence>
-              <feDisplacementMap yChannelSelector="G" xChannelSelector="R" scale="3" in2="noise" in="SourceGraphic">
-              </feDisplacementMap>
-            </filter>
-            <filter id="handDrawnNoise2">
-              <feTurbulence result="noise" numOctaves="8" baseFrequency="0.1" seed="1010" type="fractalNoise">
-              </feTurbulence>
-              <feDisplacementMap yChannelSelector="G" xChannelSelector="R" scale="3" in2="noise" in="SourceGraphic">
-              </feDisplacementMap>
-            </filter>
-
-            <filter id="handDrawnNoiset">
-              <feTurbulence result="noise" numOctaves="8" baseFrequency="0.1" type="fractalNoise"></feTurbulence>
-              <feDisplacementMap yChannelSelector="G" xChannelSelector="R" scale="6" in2="noise" in="SourceGraphic">
-              </feDisplacementMap>
-            </filter>
-            <filter id="handDrawnNoiset2">
-              <feTurbulence result="noise" numOctaves="8" baseFrequency="0.1" seed="1010" type="fractalNoise">
-              </feTurbulence>
-              <feDisplacementMap yChannelSelector="G" xChannelSelector="R" scale="6" in2="noise" in="SourceGraphic">
-              </feDisplacementMap>
-            </filter>
-          </svg>
-
-
+        <div class="actions micro">
+          <a href="/configure" class="btn">Setup!</a>
+          <a href="https://github.com/forzayt/MalluFlix_Forzayt_stremio" target="_blank" rel="noopener noreferrer"
+            class="btn-link">★ Star On Github</a>
         </div>
-      </div>
+      </main>
 
+      <aside class="rail micro">
+        <a href="#top">Catalogz</a>
+        <a href="#top">Movies</a>
+        <a href="#top">Malayalam</a>
+        <a href="/configure">Setup</a>
+        <a href="https://github.com/forzayt/MalluFlix_Forzayt_stremio" target="_blank" rel="noopener noreferrer">Github</a>
+      </aside>
+
+      <div class="foot-left micro">Malayalam Movies Catalogz</div>
+      <div class="foot-right micro">Forzayt</div>
     </div>
   </section>
 
-
-
-
-
-
-
-
-
-  
   <script src="js/app.js"></script>
-  <script src="https://cdn.jsdelivr.net/gh/alpinejs/alpine@v2.x.x/dist/alpine.min.js" defer></script>
 </body>
 
 </html>
