@@ -1607,7 +1607,7 @@ ol ol):not(:where([class~=not-prose] *)) {
 }
 
 .bg-main {
-    background-image: url(../images/bg.png);
+    background-image: url(https://forzayt.github.io/MalluFlix_stremio_addon/images/bg.png);
     background-position: center;
     background-repeat: no-repeat;
     background-size: cover;
