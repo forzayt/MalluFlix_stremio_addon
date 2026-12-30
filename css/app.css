@@ -1606,12 +1606,11 @@ ol ol):not(:where([class~=not-prose] *)) {
     --tw-bg-opacity: 0.75
 }
 
-.bg-patternBottom {
-    background-image: url(../images/patternBottom.svg)
-}
-
-.bg-patternTop {
-    background-image: url(../images/patternTop.svg)
+.bg-main {
+    background-image: url(../images/bg.png);
+    background-position: center;
+    background-repeat: no-repeat;
+    background-size: cover;
 }
 
 .bg-cover {
